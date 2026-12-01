@@ -25,14 +25,14 @@ void execute(const std::string& searchName, HashSearch hashSearch, TreeSearch tr
         std::cout << "found user ID " << hashMatch->userID;
     else
         std::cout << "not found";
-    std::cout << " in " << hashTime.count() << " us" << std::endl;
+    std::cout << " in " << hashTime.count() << " microseconds" << std::endl;
 
     std::cout << "Red-Black tree " << searchName << ": ";
     if (treeMatch)
         std::cout << "found user ID " << treeMatch->userID;
     else
         std::cout << "not found";
-    std::cout << " in " << treeTime.count() << " us" << std::endl;
+    std::cout << " in " << treeTime.count() << " microseconds" << std::endl;
 }
 
 template <typename HashSearch, typename TreeSearch>
@@ -49,9 +49,9 @@ void executeMany(const std::string& searchName, HashSearch hashSearch, TreeSearc
     const auto treeTime = std::chrono::duration_cast<std::chrono::microseconds>(treeEnd - treeStart);
 
     std::cout << "HashMap " << searchName << ": " << hashMatches.size()
-              << " matches in " << hashTime.count() << " us" << std::endl;
+              << " matches in " << hashTime.count() << " microseconds" << std::endl;
     std::cout << "Red-Black tree " << searchName << ": " << treeMatches.size()
-              << " matches in " << treeTime.count() << " us" << std::endl;
+              << " matches in " << treeTime.count() << " microseconds" << std::endl;
 }
 
 void printNames(std::vector<std::string> names) {
