@@ -10,14 +10,12 @@
 struct Node {
     int userID; // Unique for every node
     std::string email;
-    std::string username;
     std::string displayName;
     std::string status;
 
-    Node(int userID, std::string email, std::string username, std::string displayName, std::string status){
+    Node(int userID, std::string email, std::string displayName, std::string status){
         this->userID = userID;
         this->email = email;
-        this->username = username;
         this->displayName = displayName;
         this->status = status;
     }
@@ -103,9 +101,9 @@ public:
         return std::hash<int>{}(userID) % buckets.size();
     }
 
-    void insert(int userID, std::string email, std::string username, std::string displayName, std::string status) {
+    void insert(int userID, std::string email, std::string displayName, std::string status) {
         std::size_t key = hash(userID);
-        buckets[key].push_back(new Node(userID, email, username, displayName, status));
+        buckets[key].push_back(new Node(userID, email, displayName, status));
         size++;
         loadFactor = static_cast<float>(size) / bucketNumber;
 
@@ -128,10 +126,6 @@ public:
 
     std::vector<Node*> findByDisplayName(const std::string& displayName) {
         return findByValue(&Node::displayName, displayName);
-    }
-
-    Node* findByUsername(const std::string& username) {
-        return findOneByValue(&Node::username, username);
     }
 
     std::vector<Node*> findByStatus(const std::string& status) {

@@ -35,9 +35,36 @@ void execute(const std::string& searchName, HashSearch hashSearch, TreeSearch tr
     std::cout << " in " << treeTime.count() << " us" << std::endl;
 }
 
+template <typename HashSearch, typename TreeSearch>
+void executeMany(const std::string& searchName, HashSearch hashSearch, TreeSearch treeSearch) {
+    const auto hashStart = std::chrono::steady_clock::now();
+    const auto hashMatches = hashSearch();
+    const auto hashEnd = std::chrono::steady_clock::now();
+
+    const auto treeStart = std::chrono::steady_clock::now();
+    const auto treeMatches = treeSearch();
+    const auto treeEnd = std::chrono::steady_clock::now();
+
+    const auto hashTime = std::chrono::duration_cast<std::chrono::microseconds>(hashEnd - hashStart);
+    const auto treeTime = std::chrono::duration_cast<std::chrono::microseconds>(treeEnd - treeStart);
+
+    std::cout << "HashMap " << searchName << ": " << hashMatches.size()
+              << " matches in " << hashTime.count() << " us" << std::endl;
+    std::cout << "Red-Black tree " << searchName << ": " << treeMatches.size()
+              << " matches in " << treeTime.count() << " us" << std::endl;
+}
+
+void printNames(std::vector<std::string> names) {
+
+    std::cout << "List of all possible display names" << std::endl;
+    for (int i = 0; i < names.size(); ++i) {
+        std::cout << names[i] << std::endl;
+    }
+}
 int main() {
 
-    std::vector<std::string> statuses = {"active", "offline"};
+    std::vector<std::string> statuses = {"active", "offline"}; // Possible statuses
+    std::vector<std::string> names; // Unique names
 
     
     HashMap m = HashMap(10000); // Unordered map
@@ -45,13 +72,17 @@ int main() {
 
 
     // Stores randomly-generated values
-    std::vector<std::string> emails, usernames, displayNames, st;
+    std::vector<std::string> emails, displayNames, st;
 
 
+    for (int i = 0; i < 20; ++i) {
+        names.push_back(std::string(faker::person::firstName())); // add display names
+
+    }
+ 
     for (int i = 0; i < 100000; ++i) {
         emails.push_back(std::string(faker::internet::email())); //Add emails
-        usernames.push_back(std::string(faker::internet::username())); // Add usernames
-        displayNames.push_back(std::string(faker::person::firstName())); // add display names
+        displayNames.push_back(std::string(faker::helper::randomElement(names))); // add display names
         st.push_back(std::string(faker::helper::randomElement(statuses))); // add statuses
         
         
@@ -62,7 +93,7 @@ int main() {
 
     // Inserts 100000 users in hash map
     for (int i = 0; i < 100000; ++i) {
-        m.insert(i, emails[i], usernames[i], displayNames[i], st[i]);        
+        m.insert(i, emails[i], displayNames[i], st[i]);        
     }
     const auto insertEnd = std::chrono::steady_clock::now();
     const auto insertTime = std::chrono::duration_cast<std::chrono::milliseconds>(insertEnd - insertStart);
@@ -72,7 +103,7 @@ int main() {
 
     // Inserts 100000 users in ordered map
     for (int i = 0; i < 100000; ++i) {
-        s.insert(i, emails[i], usernames[i], displayNames[i], st[i]); 
+        s.insert(i, emails[i], displayNames[i], st[i]); 
 
     }
     const auto rbInsertEnd = std::chrono::steady_clock::now();
@@ -87,10 +118,9 @@ int main() {
         std::cout << "Selection an option:" << std::endl;
         std::cout << "1: Search by id" << std::endl;
         std::cout << "2: Search by email" << std::endl;
-        std::cout << "3: Search by username" << std::endl;
-        std::cout << "4: Search by display name" << std::endl;
-        std::cout << "5: Search by status" << std::endl;
-        std::cout << "6: Exit" << std::endl;
+        std::cout << "3: Search by display name" << std::endl;
+        std::cout << "4: Search by status" << std::endl;
+        std::cout << "5: Exit" << std::endl;
 
         int option;
         std::cin >> option;
@@ -123,35 +153,25 @@ execute("email search",
         [&]() { return m.findByEmail(email); },
         [&]() { return s.findByEmail(email); });
         } else if (option == 3) {
-            std::string username;
-            std::cout << "Enter username: ";
-            std::cin >> username;
-
-execute("email search",
-        [&]() { return m.findByEmail(username); },
-        [&]() { return s.findByEmail(username); });
-
-
-
-        } else if (option == 4) {
+            printNames(names);
             std::string displayName;
             std::cout << "Enter display name: ";
             std::cin >> displayName;
 
-execute("email search",
-        [&]() { return m.findByEmail(displayName); },
-        [&]() { return s.findByEmail(displayName); });
-        } else if (option == 5) {
+executeMany("display name search",
+        [&]() { return m.findByDisplayName(displayName); },
+        [&]() { return s.findByDisplayName(displayName); });
+        } else if (option == 4) {
             std::string status;
             std::cout << "Enter status: ";
             std::cin >> status;
 
-execute("email search",
-        [&]() { return m.findByEmail(status); },
-        [&]() { return s.findByEmail(status); });
+executeMany("status search",
+        [&]() { return m.findByStatus(status); },
+        [&]() { return s.findByStatus(status); });
         }
         
-        else if (option == 6) {
+        else if (option == 5) {
             break;
         }
     }

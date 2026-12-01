@@ -11,19 +11,17 @@ struct RBNode {
     RBNode* parent;
     int userID;
     std::string email;
-    std::string username;
     std::string displayName;
     std::string status;
     Color color;
 
-    RBNode(int id, std::string emailValue, std::string usernameValue,
+    RBNode(int id, std::string emailValue,
            std::string displayNameValue, std::string statusValue)
         : left(nullptr),
           right(nullptr),
           parent(nullptr),
           userID(id),
           email(std::move(emailValue)),
-          username(std::move(usernameValue)),
           displayName(std::move(displayNameValue)),
           status(std::move(statusValue)),
           color(RED) {}
@@ -281,7 +279,6 @@ public:
     RedBlackTree& operator=(const RedBlackTree&) = delete;
 
     void insert(int userID, const std::string& email,
-                const std::string& username,
                 const std::string& displayName,
                 const std::string& status) {
         RBNode* parent = nullptr;
@@ -297,7 +294,7 @@ public:
                 return;
         }
 
-        RBNode* node = new RBNode(userID, email, username, displayName, status);
+        RBNode* node = new RBNode(userID, email, displayName, status);
         node->parent = parent;
         if (!parent)
             root = node;
@@ -372,10 +369,6 @@ public:
         std::vector<RBNode*> matches;
         findNodesByValue(root, &RBNode::displayName, displayName, matches);
         return matches;
-    }
-
-    RBNode* findByUsername(const std::string& username) const {
-        return findNodeByValue(root, &RBNode::username, username);
     }
 
     std::vector<RBNode*> findByStatus(const std::string& status) const {
