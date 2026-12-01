@@ -63,7 +63,7 @@ void printNames(std::vector<std::string> names) {
 }
 int main() {
 
-    std::vector<std::string> statuses = {"active", "offline"}; // Possible statuses
+    std::vector<std::string> statuses = {"online", "offline"}; // Possible statuses
     std::vector<std::string> names; // Unique names
 
     
@@ -117,7 +117,7 @@ int main() {
 
         std::cout << "Selection an option:" << std::endl;
         std::cout << "1: Search by id" << std::endl;
-        std::cout << "2: Search by email" << std::endl;
+        std::cout << "2: Search by a random email" << std::endl;
         std::cout << "3: Search by display name" << std::endl;
         std::cout << "4: Search by status" << std::endl;
         std::cout << "5: Exit" << std::endl;
@@ -127,7 +127,7 @@ int main() {
 
         if (option == 1) {
             int userID;
-            std::cout << "Enter ID: ";
+            std::cout << "Enter ID from 0 to 99999: ";
             std::cin >> userID;
 
             const auto hashStart = std::chrono::steady_clock::now();
@@ -142,16 +142,15 @@ int main() {
             const auto treeTime = std::chrono::duration_cast<std::chrono::microseconds>(treeEnd - treeStart);
 
             std::cout << "HashMap ID search: " << (hashFound ? "found" : "not found")
-                      << " in " << hashTime.count() << " us" << std::endl;
+                      << " in " << hashTime.count() << " μs" << std::endl;
             std::cout << "Red-Black tree ID search: " << (treeFound ? "found" : "not found")
-                      << " in " << treeTime.count() << " us" << std::endl;
+                      << " in " << treeTime.count() << " μs" << std::endl;
         } else if (option == 2) {
-            std::string email;
-            std::cout << "Enter email: ";
-            std::cin >> email;
-execute("email search",
-        [&]() { return m.findByEmail(email); },
-        [&]() { return s.findByEmail(email); });
+            const std::string email = faker::helper::randomElement(emails);
+            std::cout << "Searching for random email: " << email << std::endl;
+            execute("email search",
+                    [&]() { return m.findByEmail(email); },
+                    [&]() { return s.findByEmail(email); });
         } else if (option == 3) {
             printNames(names);
             std::string displayName;
@@ -163,6 +162,9 @@ executeMany("display name search",
         [&]() { return s.findByDisplayName(displayName); });
         } else if (option == 4) {
             std::string status;
+            std::cout << "Statuses" << std::endl;;
+            std::cout << "online" << std::endl;
+            std::cout << "offline" << std::endl;
             std::cout << "Enter status: ";
             std::cin >> status;
 
