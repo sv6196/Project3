@@ -142,9 +142,9 @@ int main() {
             const auto treeTime = std::chrono::duration_cast<std::chrono::microseconds>(treeEnd - treeStart);
 
             std::cout << "HashMap ID search: " << (hashFound ? "found" : "not found")
-                      << " in " << hashTime.count() << " μs" << std::endl;
+                      << " in " << hashTime.count() << " microseconds" << std::endl;
             std::cout << "Red-Black tree ID search: " << (treeFound ? "found" : "not found")
-                      << " in " << treeTime.count() << " μs" << std::endl;
+                      << " in " << treeTime.count() << " microseconds" << std::endl;
         } else if (option == 2) {
             const std::string email = faker::helper::randomElement(emails);
             std::cout << "Searching for random email: " << email << std::endl;
