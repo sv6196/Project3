@@ -162,7 +162,7 @@ executeMany("display name search",
         [&]() { return s.findByDisplayName(displayName); });
         } else if (option == 4) {
             std::string status;
-            std::cout << "Statuses" << std::endl;;
+            std::cout << "Statuses:" << std::endl;;
             std::cout << "online" << std::endl;
             std::cout << "offline" << std::endl;
             std::cout << "Enter status: ";
